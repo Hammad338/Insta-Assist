@@ -4,6 +4,8 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import HeaderLanguageToggle from "../components/HeaderLanguageToggle";
+import RequestsScreen from "../screens/RequestsScreen";
+import ChatScreen from "../screens/ChatScreen";
 
 // Screens
 import WelcomeScreen from "../screens/WelcomeScreen";
@@ -44,7 +46,9 @@ export default function RootNavigator(): ReactElement {
           name="Welcome"
           component={WelcomeScreen}
           options={{ headerShown: false }}
-        />
+        />  
+        <Stack.Screen name="Requests" component={RequestsScreen} options={{ title: "Requests" }} />
+        <Stack.Screen name="Chat" component={ChatScreen} options={{ title: "Chat" }} />
 
         <Stack.Screen name="Login" component={LoginScreen} options={{ title: "Log In" }} />
         <Stack.Screen name="Signup" component={SignupScreen} options={{ title: "Sign Up" }} />

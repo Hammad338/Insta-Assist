@@ -15,6 +15,7 @@ export type RootStackParamList = {
   Dashboard: undefined;
   ServiceHelper: undefined;
   HelperForm: { categoryId?: CategoryId } | undefined;
+  
 
   // keep any other screens you already have:
   Welcome: undefined;
