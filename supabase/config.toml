@@ -1,4 +1,5 @@
+# supabase/config.toml
+
 [functions.didit-create-session]
 entrypoint = "./functions/didit-create-session/index.ts"
-import_map = "./functions/didit-create-session/deno.json"
 verify_jwt = false

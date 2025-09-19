@@ -1,13 +1,13 @@
 // src/components/DiditVerifyCard.tsx
 import React, { useState } from "react";
-import { View, Text, ActivityIndicator } from "react-native";
+import { View, Text, ActivityIndicator, Alert } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import PrimaryButton from "./PrimaryButton";
 import { startDiditSession } from "../lib/didit";
 
 type Props = {
-  referenceId: string;      // who/what you’re verifying (user id is perfect)
-  onVerified?: () => void;  // optional callback after returning from Didit
+  referenceId: string;
+  onVerified?: () => void;
 };
 
 export default function DiditVerifyCard({ referenceId, onVerified }: Props) {
@@ -16,21 +16,31 @@ export default function DiditVerifyCard({ referenceId, onVerified }: Props) {
   const [started, setStarted] = useState(false);
 
   const go = async () => {
-    setLoading(true);
-    setErr(null);
     try {
+      setLoading(true);
+      setErr(null);
+
+      // Start session (function takes only the referenceId)
       const result = await startDiditSession(referenceId);
 
+      // Robust union narrowing: works even if your type def changed
       if (!result.ok) {
-        throw new Error(result.error);
+        const msg =
+          typeof result === "object" && result !== null && "error" in result
+            ? String((result as any).error)
+            : "Could not start verification";
+        throw new Error(msg);
       }
 
       setStarted(true);
-      // The startDiditSession function already opens the browser
-      // and handles the URL extraction, so we just need to call the callback
+
+      // Open Didit flow; when you close it, we ask parent to refresh KYC
+      await WebBrowser.openBrowserAsync(result.url);
       onVerified?.();
     } catch (e: any) {
-      setErr(e?.message ?? String(e));
+      const msg = e?.message ?? String(e);
+      setErr(msg);
+      Alert.alert("Verification error", msg);
     } finally {
       setLoading(false);
     }
@@ -40,7 +50,7 @@ export default function DiditVerifyCard({ referenceId, onVerified }: Props) {
     <View style={{ backgroundColor: "#fff", padding: 16, borderRadius: 16, gap: 8, marginBottom: 16 }}>
       <Text style={{ fontWeight: "700", fontSize: 16 }}>Identity verification</Text>
       <Text style={{ color: "#374151" }}>
-        We use Didit to verify helpers. You’ll complete a secure flow and return to the app.
+        We use Didit to verify helpers. Complete a secure flow and return here.
       </Text>
 
       {err ? <Text style={{ color: "#b91c1c" }}>{err}</Text> : null}
@@ -48,7 +58,9 @@ export default function DiditVerifyCard({ referenceId, onVerified }: Props) {
       <PrimaryButton
         title={loading ? "Opening…" : started ? "Reopen verification" : "Start verification"}
         onPress={go}
+        disabled={loading}
       />
+      {loading ? <ActivityIndicator style={{ marginTop: 8 }} /> : null}
     </View>
   );
 }
